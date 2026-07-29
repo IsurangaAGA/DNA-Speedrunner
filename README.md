@@ -1,40 +1,94 @@
-Project Overview
+# Parallel k-mer Counting and Frequency Analysis
 
-This project implements k-mer counting and frequency analysis on a DNA sequence dataset (FASTA format).
-The goal is to compare performance between different parallel computing models:
+A high-performance implementation of **k-mer counting** on DNA sequences using multiple parallel computing models. This project compares the execution performance of CPU and GPU parallelization techniques on a large **E. coli genome** dataset.
 
-Serial C implementation
-OpenMP (shared memory CPU parallelism)
-MPI (distributed memory parallelism)
-CUDA (GPU acceleration)
+## Project Overview
 
-The dataset used is an E. coli genome DNA sequence containing millions of characters.
+A **k-mer** is a substring of length **k** extracted from a DNA sequence. K-mer analysis is widely used in bioinformatics for genome assembly, sequence alignment, mutation detection, and genomic research.
 
-Problem Definition
+This project implements the same k-mer counting algorithm using four different computing models:
 
-A k-mer is a substring of length k extracted from a DNA sequence.
+- Serial C (Single-threaded)
+- OpenMP (Shared-memory parallelism)
+- MPI (Distributed-memory parallelism)
+- CUDA (GPU acceleration)
 
-Example (k = 3):
-DNA = ACGTG
-k-mers = ACG, CGT, GTG
+The primary objective is to compare their execution performance and scalability.
 
-The program counts frequency of each k-mer in the genome.
+## Problem Definition
 
- Implementations
-1. Serial Version
-Single-threaded C program
-Baseline performance
-2. OpenMP Version
-Uses CPU multi-threading
-Compile with -fopenmp
-3. MPI Version
-Uses multiple processes
-Distributed memory model
-4. CUDA Version
-GPU acceleration using NVIDIA CUDA
-Thread block size experiments (64, 128, 256, 512, 1024)
+Given a DNA sequence, extract every substring of length **k** and count the frequency of each unique k-mer.
 
-Project Structure
+### Example
+
+DNA Sequence
+
+```text
+ACGTG
+```
+
+For **k = 3**
+
+```text
+ACG
+CGT
+GTG
+```
+
+Frequency Table
+
+| k-mer | Count |
+|-------|------:|
+| ACG | 1 |
+| CGT | 1 |
+| GTG | 1 |
+
+## Features
+
+- Efficient k-mer extraction
+- Frequency counting of all unique k-mers
+- Performance comparison across different parallel programming models
+- CUDA thread block size experiments
+- Execution time analysis
+- Performance graphs and scalability evaluation
+
+## Implementations
+
+### 1. Serial Implementation
+
+- Language: C
+- Single-threaded execution
+- Used as the performance baseline
+
+### 2. OpenMP Implementation
+
+- Shared-memory parallelism
+- Multi-threaded CPU execution
+- Compiled using `-fopenmp`
+
+### 3. MPI Implementation
+
+- Distributed-memory parallelism
+- Multiple processes communicate using MPI
+- Suitable for cluster or multi-node environments
+
+### 4. CUDA Implementation
+
+- GPU-based parallel processing
+- NVIDIA CUDA Toolkit
+- Evaluates different thread block sizes
+
+Thread configurations tested:
+
+- 64
+- 128
+- 256
+- 512
+- 1024
+
+## Project Structure
+
+```text
 kmer-assignment/
 │
 ├── serial/
@@ -53,68 +107,176 @@ kmer-assignment/
 │   └── genome.fna
 │
 ├── graphs/
+│
 ├── report.pdf
+│
 └── README.md
+```
 
- Requirements
-Tools Used
-GCC (MinGW / MSYS2)
-OpenMP support (-fopenmp)
-MPI (MSYS2 / OpenMPI)
-NVIDIA CUDA Toolkit (nvcc)
-Python (for graphs)
-Check installations
+## Dataset
+
+The project uses an **E. coli genome** stored in FASTA (`.fna`) format.
+
+Dataset characteristics:
+
+- DNA genome sequence
+- Millions of nucleotides
+- Real-world bioinformatics dataset
+
+## Requirements
+
+### Software
+
+- GCC
+- OpenMP
+- MPI (OpenMPI / MSYS2)
+- NVIDIA CUDA Toolkit
+- Python (for graph generation)
+
+### Verify Installation
+
+```bash
 gcc --version
-nvcc --version
 mpicc --version
 mpirun --version
+nvcc --version
+```
 
- How to Compile & Run
-🔹 Serial
+## Compilation and Execution
+
+### Serial
+
+Compile
+
+```bash
 gcc serial.c -o serial.exe
+```
+
+Run
+
+```bash
 ./serial.exe
-🔹 OpenMP
+```
+
+### OpenMP
+
+Compile
+
+```bash
 gcc openmp.c -fopenmp -o openmp.exe
+```
+
+Run
+
+```bash
 OMP_NUM_THREADS=4 ./openmp.exe
-🔹 MPI
+```
+
+### MPI
+
+Compile
+
+```bash
 mpicc mpi.c -o mpi
+```
+
+Run
+
+```bash
 mpirun -n 4 ./mpi
-🔹 CUDA
-nvcc kmer.cu -o kmer.exe -ccbin "<MSVC path>"
+```
+
+### CUDA
+
+Compile
+
+```bash
+nvcc kmer.cu -o kmer.exe -ccbin "<MSVC Path>"
+```
+
+Run
+
+```bash
 ./kmer.exe
+```
 
-To test different configurations:
+Run with different thread block sizes
 
+```bash
 kmer.exe 64
 kmer.exe 128
 kmer.exe 256
 kmer.exe 512
 kmer.exe 1024
+```
 
-Performance Summary (Example Results)
-Model	Best Performance
-Serial	Baseline (slowest)
-OpenMP	Moderate speedup
-MPI	High scalability
-CUDA	Best performance
+## Performance Results
 
-CUDA Results
-Threads per Block	Time (ms)
-64	2.9672
-128	2.1520
-256	2.1453
-512	2.1463
-1024	2.1305
+### Overall Comparison
 
-Key Observations
-OpenMP improves performance using CPU threads.
-MPI scales well across processes.
-CUDA provides the highest speedup due to GPU parallelism.
-Performance saturates beyond optimal thread configuration.
+| Implementation | Performance |
+|----------------|-------------|
+| Serial | Baseline |
+| OpenMP | Moderate speedup |
+| MPI | High scalability |
+| CUDA | Best performance |
 
- Outputs Included
-Execution screenshots
-Performance graphs
-CUDA scaling analysis
-MPI speedup results
-OpenMP thread scaling
+### CUDA Thread Block Performance
+
+| Threads per Block | Time (ms) |
+|------------------:|----------:|
+| 64 | 2.9672 |
+| 128 | 2.1520 |
+| 256 | 2.1453 |
+| 512 | 2.1463 |
+| 1024 | **2.1305** |
+
+## Performance Analysis
+
+### OpenMP
+
+- Improves CPU utilization using multiple threads.
+- Performance depends on the number of available CPU cores.
+
+### MPI
+
+- Scales efficiently with additional processes.
+- Suitable for distributed computing environments.
+
+### CUDA
+
+- Achieves the fastest execution time.
+- GPU processes thousands of k-mers simultaneously.
+- Performance improves with larger thread blocks until saturation.
+
+## Outputs
+
+The project includes:
+
+- Execution screenshots
+- Performance comparison graphs
+- CUDA scaling analysis
+- MPI speedup analysis
+- OpenMP thread scaling
+- Final project report
+
+## Learning Outcomes
+
+This project demonstrates:
+
+- Parallel programming concepts
+- Shared-memory computing with OpenMP
+- Distributed-memory computing with MPI
+- GPU programming using CUDA
+- Performance benchmarking
+- Bioinformatics data processing
+
+## Technologies Used
+
+- C
+- OpenMP
+- MPI
+- NVIDIA CUDA
+- GCC
+- Python
+- FASTA genome dataset
